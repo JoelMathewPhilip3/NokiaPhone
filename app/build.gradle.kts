@@ -14,8 +14,8 @@ android {
         applicationId = "com.retro.minimallauncher"
         minSdk = 26
         targetSdk = 36
-        versionCode = 10
-        versionName = "1.6.1"
+        versionCode = 11
+        versionName = "1.7.0"
     }
 
     buildFeatures { compose = true }

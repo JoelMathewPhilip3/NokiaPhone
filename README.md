@@ -1,74 +1,32 @@
-# Retro Minimal Launcher V1.6.1.1
+# Retro Minimal Launcher 1.7.0
 
-A battery-conscious Android HOME launcher inspired by classic feature phones.
+An Android HOME launcher with a blue-and-silver handset interface, a monochrome display, and a short menu of chosen apps.
 
-## V1.6.1.1 — Retro Snake
+| Control | Action |
+| --- | --- |
+| Left and right soft keys | Follow the labels at the bottom of the display |
+| Rocker and center key | Move through the current list and select an entry |
+| Green Call key | Open Recents from Home or call the selected or entered number |
+| Red End key | Return to the idle clock |
+| Number keys | Start dialing from Home or run T9 search in Contacts |
+| Hold 0 | Enter a leading plus sign when dialing |
+| Double-tap empty launcher space | Lock the phone after optional device administrator setup |
 
-Snake is deliberately tucked away under `Menu -> Options -> Snake`; it is not shown on the main Home/Menu screen and does not run when you are outside the game.
-
-### Snake gameplay
-
-- Black-and-white retro board and controls.
-- D-pad movement only; no swipe controls.
-- Center button starts/pauses/resumes/restarts.
-- Snake grows by one segment after eating food.
-- Food is always placed on a free cell.
-- Game over when the snake hits the outer wall, an obstacle, or its own tail.
-- 180-degree direction reversals are blocked.
-- Score and persistent local high score.
-- Starts slowly and speeds up gradually, with a capped maximum speed.
-- 3-2-1 countdown before a new game and after resume.
-- Pauses automatically when the launcher loses window focus, the activity pauses, the notification shade takes focus, or another app/call interrupts play.
-- Game state is discarded when you leave Snake; high score remains saved.
-- Optional short food beep, OFF by default.
-- Snake forces portrait orientation only while the game is open.
-- No network, ads, online leaderboard, achievements, skins, power-ups, or background service.
-
-### Level progression
-
-- Level 1 / score 0–9: open board.
-- Level 2 / score 10–19: one short wall appears.
-- Level 3 / score 20–29: the obstacle layout changes to a longer wall.
-- Level 4 / score 30+: two short wall segments are used.
-- A short `LEVEL` overlay pauses play when the board changes.
-- Wall candidates are chosen only when they do not overlap the snake/food and are not immediately beside the snake's head.
-
-## Launcher features
-
-- Real Android HOME launcher.
-- Menu-first Home screen.
-- Dial pad opens only from the `Dial` softkey.
-- Dialer with direct CALL button.
-- Up to 8 starred Favorites plus More Contacts.
-- Full contacts list with T9 search.
-- Optional Recents.
-- T9 app search from Menu.
-- Classic, Green, Amber, Night, and true Monochrome themes.
-- User-selected visible apps.
-- Direct call support after one-time Phone permission.
-- Launcher-level optional double-tap screen lock.
-- No notification-listener service; use Android's normal pull-down notification shade.
-- No network permission.
-- No analytics.
-- No background worker/polling service.
-- Haptics off by default.
+Go to **Menu → Settings** to choose visible apps, change key haptics, set up double-tap lock, or open Android's Home app settings. Existing selections and haptics preferences carry over.
 
 ## Permissions
 
-- `READ_CONTACTS` — requested only when Contacts/Favorites are used.
-- `READ_CALL_LOG` — requested only when Recents is opened.
-- `CALL_PHONE` — requested only when direct calling is first used.
-- Device Administrator — optional, used only for double-tap-to-lock.
-- Snake requires no additional Android permission.
+- `READ_CONTACTS` is requested when Contacts opens.
+- `READ_CALL_LOG` is requested when Recents opens.
+- `CALL_PHONE` is requested the first time the launcher places a direct call.
+- Device Administrator access is optional and is used for double-tap lock.
 
 ## Build
 
-The existing GitHub Actions `android.yml` does not need to change.
+Use JDK 17, Gradle 8.13, and Android SDK Platform 36. Open this project in Android Studio or run:
 
 ```bash
 gradle :app:assembleDebug
 ```
 
-Debug APK output:
-
-`app/build/outputs/apk/debug/app-debug.apk`
+The debug APK is created at `app/build/outputs/apk/debug/app-debug.apk`. The existing GitHub Actions workflow also builds it. An in-place update requires signing with the same key as the installed app.
