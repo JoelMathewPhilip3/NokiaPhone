@@ -4,12 +4,16 @@ import android.Manifest
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Color
+import android.os.Build
 import android.os.Bundle
 import android.provider.CallLog
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -33,6 +37,13 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT)
+        )
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            window.isNavigationBarContrastEnforced = false
+        }
         setContent { MaterialTheme { Launcher(homeRequests, started) } }
     }
 
@@ -221,6 +232,7 @@ private fun Launcher(homeRequests: Int, started: Boolean) {
         }
 
         Screen.SETTINGS -> remember(apps, selectedPackages, haptics) {
+            val labelCounts = apps.groupingBy { it.label }.eachCount()
             listOf(
                 LcdRow("set-home", "Android Home settings") { launchHomeSettings(context) },
                 LcdRow("lock", "Set up double-tap lock") { requestDeviceAdmin(context) },
@@ -229,7 +241,12 @@ private fun Launcher(homeRequests: Int, started: Boolean) {
                     prefs.edit().putBoolean(KEY_HAPTICS, haptics).apply()
                 }
             ) + apps.map { app ->
-                LcdRow(app.packageName, app.label, checked = app.packageName in selectedPackages) {
+                LcdRow(
+                    app.packageName,
+                    app.label,
+                    detail = app.packageName.takeIf { labelCounts.getOrDefault(app.label, 0) > 1 },
+                    checked = app.packageName in selectedPackages
+                ) {
                     val current = savedPackages ?: selectedPackages
                     val updated = if (app.packageName in current) current - app.packageName
                     else current + app.packageName
@@ -242,11 +259,12 @@ private fun Launcher(homeRequests: Int, started: Boolean) {
         Screen.HOME, Screen.DIAL -> emptyList()
     }
 
-    val selectedIndex = rows.indexOfFirst { it.key == highlightedKey }.coerceAtLeast(0)
+    fun currentIndex(): Int = rows.indexOfFirst { it.key == highlightedKey }.coerceAtLeast(0)
+    val selectedIndex = currentIndex()
     val current = rows.getOrNull(selectedIndex)
 
     fun move(delta: Int) {
-        val target = rows.getOrNull((selectedIndex + delta).coerceAtLeast(0)) ?: return
+        val target = rows.getOrNull(currentIndex() + delta) ?: return
         highlightedKey = target.key
     }
 
@@ -294,8 +312,12 @@ private fun Launcher(homeRequests: Int, started: Boolean) {
         onCall = callAction,
         onEnd = ::home,
         onLock = { lockScreenOrRequestAdmin(context) },
-        onMove = if (rows.isNotEmpty()) ::move else null,
-        onSelect = current?.open ?: if (screen == Screen.HOME) left?.press else null,
+        onMove = if (rows.isNotEmpty()) ({ delta -> move(delta) }) else null,
+        onSelect = when {
+            rows.isNotEmpty() -> ({ rows[currentIndex()].open() })
+            screen == Screen.HOME -> left?.press
+            else -> null
+        },
         onNumber = if (screen == Screen.HOME || screen == Screen.DIAL ||
             (screen == Screen.CONTACTS && contactsAllowed)
         ) ::numberKey else null,

@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="device_admin_description">Allows double-tap on the launcher home screen to lock the device.</string>
+    <string name="retro_clock_widget_name">Retro Clock</string>
+    <string name="retro_clock_widget_description">A monochrome clock and date in a blue and silver handset frame.</string>
 </resources>

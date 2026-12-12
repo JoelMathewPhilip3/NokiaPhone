@@ -1,4 +1,4 @@
-# Retro Minimal Launcher 1.7.0
+# Retro Minimal Launcher 1.7.1
 
 An Android HOME launcher with a blue-and-silver handset interface, a monochrome display, and a short menu of chosen apps.
 
@@ -13,6 +13,16 @@ An Android HOME launcher with a blue-and-silver handset interface, a monochrome 
 | Double-tap empty launcher space | Lock the phone after optional device administrator setup |
 
 Go to **Menu → Settings** to choose visible apps, change key haptics, set up double-tap lock, or open Android's Home app settings. Existing selections and haptics preferences carry over.
+
+## Samsung lock screen
+
+1. Build and install v1.7.1.
+2. Install Samsung Good Lock from the Galaxy Store and install its LockStar module.
+3. Open Good Lock → LockStar, edit the **Lock screen**, and open the widget picker.
+4. Find **Retro Clock** under **Retro Minimal Launcher**, add it, then position and save it.
+
+The widget shows the time and date. Unlock using Samsung's PIN keypad or biometric prompt.
+Widget placement and sizing are controlled by LockStar.
 
 ## Permissions
 

@@ -14,16 +14,23 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.BoxWithConstraintsScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -31,7 +38,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -84,6 +90,7 @@ internal data class LcdRow(
 )
 
 private val Backdrop = Color(0xFF101319)
+private val SystemBarBezel = Color(0xFF141E35)
 private val ShellBlue = Brush.horizontalGradient(
     0f to Color(0xFF0B1B57),
     0.05f to Color(0xFF385CB5),
@@ -133,31 +140,20 @@ internal fun Handset(
     display: @Composable () -> Unit
 ) {
     val feedback = LocalHapticFeedback.current
-    val lock by rememberUpdatedState(onLock)
 
     fun activate(action: () -> Unit) {
         if (haptics) feedback.performHapticFeedback(HapticFeedbackType.TextHandleMove)
         action()
     }
 
-    BoxWithConstraints(
-        modifier = Modifier.fillMaxSize()
-            .background(Backdrop)
-            .safeDrawingPadding()
-            .pointerInput(Unit) { detectTapGestures(onDoubleTap = { lock() }) },
-        contentAlignment = Alignment.TopCenter
-    ) {
-        // The screen stays bounded on short displays while the entire handset can scroll.
-        val handsetHeight = (maxHeight - 12.dp).coerceAtLeast(642.dp)
+    HandsetFrame(onLock) {
+        // The silver faceplate can scroll on short displays. The blue shell stays behind the system bars.
+        val handsetHeight = (maxHeight - 8.dp).coerceAtLeast(642.dp)
         Column(
-            modifier = Modifier.widthIn(max = 460.dp).fillMaxWidth()
+            modifier = Modifier.fillMaxWidth()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 8.dp, vertical = 6.dp)
+                .padding(vertical = 4.dp)
                 .height(handsetHeight)
-                .clip(ShellShape)
-                .background(ShellBlue)
-                .border(1.dp, Color(0xFF536DB1), ShellShape)
-                .padding(horizontal = 10.dp, vertical = 5.dp)
                 .clip(FaceShape)
                 .background(Faceplate)
                 .border(1.dp, Color(0xFFDEE2E6), FaceShape)
@@ -259,6 +255,33 @@ internal fun Handset(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun HandsetFrame(onLock: () -> Unit, content: @Composable BoxWithConstraintsScope.() -> Unit) {
+    val lock by rememberUpdatedState(onLock)
+    Box(
+        modifier = Modifier.fillMaxSize()
+            .background(Backdrop)
+            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
+        contentAlignment = Alignment.TopCenter
+    ) {
+        BoxWithConstraints(
+            modifier = Modifier.widthIn(max = 460.dp)
+                .fillMaxWidth()
+                .fillMaxHeight()
+                .padding(horizontal = 4.dp)
+                .clip(ShellShape)
+                .background(ShellBlue)
+                .border(1.dp, Color(0xFF536DB1), ShellShape)
+                .padding(horizontal = 10.dp)
+                .clip(FaceShape)
+                .background(SystemBarBezel)
+                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Vertical))
+                .pointerInput(Unit) { detectTapGestures(onDoubleTap = { lock() }) },
+            content = content
+        )
     }
 }
 
