@@ -40,3 +40,11 @@ gradle :app:assembleDebug
 ```
 
 The debug APK is created at `app/build/outputs/apk/debug/app-debug.apk`. The existing GitHub Actions workflow also builds it. An in-place update requires signing with the same key as the installed app.
+
+## Version 1.8.0
+- Retro Settings replaces the internal Settings name.
+- Retro Clock widget uses the supplied handset PNG and a native TextClock. Resize it on the home screen; launcher padding and supported lock-screen sizes vary by device. Tap to open the app.
+- Retro Settings includes widget modes, clock size/font/color, optional battery percentage on the launcher, notification indicators, key sounds, menu ordering, and JSON settings backup/restore.
+- Hold 2–9 on the idle screen for an assigned app or contact. Hold * for flashlight (camera permission), # for silent/normal (Do Not Disturb access). Hold 0 still enters +.
+- Choose a menu app in Reorder menu to move it up one position. Backups include assigned phone numbers; keep them private. Notification counts represent active categorized notifications, not total unread messages.
+- Snake is accessible from the menu. No scheduled widget polling; notification access is optional.

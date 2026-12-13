@@ -30,6 +30,7 @@ class RetroNotificationListener : NotificationListenerService() {
 
     override fun onListenerDisconnected() {
         NotificationSummaryStore.update(0, 0, false)
+        RetroClockWidget.refresh(this)
         super.onListenerDisconnected()
     }
 
@@ -60,5 +61,6 @@ class RetroNotificationListener : NotificationListenerService() {
         }
 
         NotificationSummaryStore.update(messages, missedCalls, true)
+        RetroClockWidget.refresh(this)
     }
 }

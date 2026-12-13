@@ -1,46 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@drawable/retro_clock_widget_shell"
-    android:orientation="vertical"
-    android:padding="4dp">
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:background="@drawable/retro_clock_widget_lcd"
-        android:gravity="center"
-        android:orientation="vertical"
-        android:paddingHorizontal="8dp"
-        android:paddingVertical="4dp">
-
-        <TextClock
-            android:id="@+id/retro_clock_time"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:fontFamily="@font/retro_clock_digits"
-            android:format12Hour="h:mm"
-            android:format24Hour="HH:mm"
-            android:gravity="center"
-            android:includeFontPadding="false"
-            android:maxLines="1"
-            android:textColor="#F1F1F1"
-            android:textSize="28sp" />
-
-        <TextClock
-            android:id="@+id/retro_clock_date"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:ellipsize="end"
-            android:fontFamily="monospace"
-            android:format12Hour="EEE, MMM d"
-            android:format24Hour="EEE, MMM d"
-            android:gravity="center"
-            android:includeFontPadding="false"
-            android:maxLines="1"
-            android:paddingTop="4dp"
-            android:textColor="#F1F1F1"
-            android:textSize="12sp" />
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/retro_widget_root" android:layout_width="match_parent" android:layout_height="match_parent">
+    <ImageView android:id="@+id/retro_widget_image" android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/retro_widget_phone" android:scaleType="fitCenter" android:contentDescription="Retro phone" />
+    <LinearLayout android:id="@+id/retro_widget_overlay" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:gravity="top|center_horizontal">
+        <LinearLayout android:id="@+id/retro_widget_screen" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center">
+            <TextView android:id="@+id/retro_widget_status" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:textColor="#FFFFFF" android:textSize="11sp" android:visibility="gone" />
+            <TextClock android:id="@+id/retro_clock_time" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="@font/retro_clock_digits" android:format12Hour="h:mm" android:format24Hour="HH:mm" android:gravity="center" android:includeFontPadding="false" android:maxLines="1" android:textColor="#FFFFFF" android:textSize="28sp" />
+            <TextClock android:id="@+id/retro_clock_standard" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="sans-serif" android:format12Hour="h:mm" android:format24Hour="HH:mm" android:gravity="center" android:includeFontPadding="false" android:maxLines="1" android:textColor="#FFFFFF" android:textSize="28sp" android:visibility="gone" />
+            <TextClock android:id="@+id/retro_clock_date" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="monospace" android:format12Hour="EEE, MMM d" android:format24Hour="EEE, MMM d" android:gravity="center" android:maxLines="1" android:textColor="#FFFFFF" android:textSize="12sp" android:visibility="gone" />
+        </LinearLayout>
     </LinearLayout>
-</LinearLayout>
+</FrameLayout>

@@ -129,6 +129,8 @@ internal fun Handset(
     left: KeyAction?,
     right: KeyAction,
     haptics: Boolean,
+    sounds: Boolean = false,
+    onHoldNumber: ((String) -> Unit)? = null,
     onCall: (() -> Unit)?,
     onEnd: () -> Unit,
     onLock: () -> Unit,
@@ -140,8 +142,10 @@ internal fun Handset(
     display: @Composable () -> Unit
 ) {
     val feedback = LocalHapticFeedback.current
+    val view = androidx.compose.ui.platform.LocalView.current
 
     fun activate(action: () -> Unit) {
+        if (sounds) view.playSoundEffect(android.view.SoundEffectConstants.CLICK)
         if (haptics) feedback.performHapticFeedback(HapticFeedbackType.TextHandleMove)
         action()
     }
@@ -238,7 +242,7 @@ internal fun Handset(
                             MetalKey(
                                 description = number,
                                 modifier = Modifier.weight(1f),
-                                onLongClick = if (number == "0") onHoldZero?.let { { activate(it) } } else null,
+                                onLongClick = if (number == "0") onHoldZero?.let { { activate(it) } } else if (number in listOf("2","3","4","5","6","7","8","9","*","#")) onHoldNumber?.let { { activate { it(number) } } } else null,
                                 onClick = onNumber?.takeIf { acceptSymbols || number[0].isDigit() }
                                     ?.let { { activate { it(number) } } }
                             ) {
@@ -360,7 +364,7 @@ private fun MetalKey(
             .combinedClickable(
                 enabled = onClick != null,
                 role = Role.Button,
-                onLongClickLabel = if (onLongClick != null) "Enter plus" else null,
+                onLongClickLabel = if (onLongClick != null) "Hold key" else null,
                 onLongClick = onLongClick,
                 onClick = { onClick?.invoke() }
             )
@@ -370,7 +374,7 @@ private fun MetalKey(
 }
 
 @Composable
-internal fun HomeDisplay(started: Boolean) {
+internal fun HomeDisplay(started: Boolean, settings: Map<String, *>) {
     val context = LocalContext.current
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     DisposableEffect(context, started) {
@@ -400,7 +404,12 @@ internal fun HomeDisplay(started: Boolean) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterVertically)
     ) {
-        PixelClock(clock)
+        val color = Color(RetroExtras.color(settings["clock_color"] as? String))
+        val height = when(settings["clock_size"]) { "Large" -> 80; "Small" -> 45; else -> 64 }
+        if (settings["battery"] == true) LcdText("Battery ${RetroExtras.battery(context)}%", 12)
+        if (settings["clock_font"] == "Standard") LcdText(clock, height / 2, color = color, bold = true) else PixelClock(clock, height, color)
+        val summary = NotificationSummaryStore.summary
+        if (settings["indicators"] == true && summary.connected && (summary.messageCount + summary.missedCallCount > 0)) LcdText("Messages ${summary.messageCount} · Missed ${summary.missedCallCount}", 12)
         LcdText(date.uppercase(Locale.getDefault()), 16, bold = true)
     }
 }
@@ -420,11 +429,11 @@ private val ClockGlyphs = mapOf(
 )
 
 @Composable
-private fun PixelClock(clock: String) {
+private fun PixelClock(clock: String, height: Int, color: Color) {
     val glyphs = remember(clock) { clock.mapNotNull(ClockGlyphs::get) }
     val width = glyphs.sumOf { it.first().length } + glyphs.size - 1
     Canvas(
-        Modifier.fillMaxWidth().height(64.dp).semantics { contentDescription = clock }
+        Modifier.fillMaxWidth().height(height.dp).semantics { contentDescription = clock }
     ) {
         val pixel = minOf(size.width * 0.82f / width, size.height / 7)
         var x = (size.width - width * pixel) / 2
@@ -433,7 +442,7 @@ private fun PixelClock(clock: String) {
             glyph.forEachIndexed { row, line ->
                 line.forEachIndexed { column, cell ->
                     if (cell == '1') {
-                        drawRect(LcdWhite, Offset(x + pixel * column, y + pixel * row), Size(pixel, pixel))
+                        drawRect(color, Offset(x + pixel * column, y + pixel * row), Size(pixel, pixel))
                     }
                 }
             }
